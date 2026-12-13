@@ -1,6 +1,6 @@
 import { placement, type Box, type Crop } from './core.ts';
 import { imageAsset } from './image-assets';
-import type { albumTemplates } from './album-templates';
+import { gridHeight, type albumTemplates } from './album-templates';
 
 export type AlbumTemplate = (typeof albumTemplates)[number];
 interface Frame extends Box {
@@ -9,8 +9,6 @@ interface Frame extends Box {
 
 export const defaultCrop: Crop = { zoom: 1, x: 0, y: 0 };
 
-export const gridWidth = 158;
-export const gridHeight = 223;
 const geometry = new Map<AlbumTemplate, Frame[]>();
 
 export function frameGeometry(template: AlbumTemplate): Frame[] {
@@ -61,7 +59,7 @@ export async function paintAlbumPage(
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   ctx.drawImage(background, 0, 0, canvas.width, canvas.height);
   ctx.save();
-  ctx.scale(canvas.width / gridWidth, canvas.height / gridHeight);
+  ctx.scale(canvas.width / template.gridWidth, canvas.height / gridHeight);
   frameGeometry(template).forEach((frame, index) => {
     const image = photos[index];
     if (!image) return;

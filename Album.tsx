@@ -17,13 +17,11 @@ import {
 import { CSS } from '@dnd-kit/utilities';
 import { useEffect, useLayoutEffect, useRef, useState, type ChangeEvent, type DragEvent } from 'react';
 import { ModuleNav } from './ModuleNav';
-import { albumTemplates } from './album-templates';
+import { albumTemplates, gridHeight } from './album-templates';
 import {
   defaultCrop,
   frameGeometry,
   loadImage,
-  gridHeight,
-  gridWidth,
   paintAlbumPage,
   prepareAlbumPhoto,
   type AlbumTemplate,
@@ -528,7 +526,13 @@ export function Album() {
               type="button"
               onClick={() => queuePage(template)}
             >
-              <img src={imageAsset(template.file)} loading="lazy" alt="" width={1054} height={1492} />
+              <img
+                src={imageAsset(template.file)}
+                loading="lazy"
+                alt=""
+                width={template.width}
+                height={template.height}
+              />
               {template.name}
             </button>
           ))}
@@ -634,6 +638,7 @@ function AlbumEditor({
   removePhoto,
 }: EditorProps) {
   const template = templates.get(page.template)!;
+  const { gridWidth } = template;
   const canvas = useRef<HTMLCanvasElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const images = useRef(new Map<string, { promise: Promise<HTMLImageElement>; image?: HTMLImageElement }>());
@@ -769,8 +774,8 @@ function AlbumEditor({
         <canvas
           id="album-canvas"
           ref={canvas}
-          width={1054}
-          height={1492}
+          width={template.width}
+          height={template.height}
           aria-label="Vorschau der Albumseite"
         />
         <svg
@@ -845,6 +850,7 @@ function AlbumEditor({
           key={frame}
           index={frame}
           frame={frames[frame]}
+          gridWidth={gridWidth}
           crop={gesture.draft?.index === frame ? gesture.draft.crop : (page.crops?.[frame] ?? defaultCrop)}
           stage={stage}
           change={(crop) => updateCrop(frame, crop)}

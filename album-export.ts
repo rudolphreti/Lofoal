@@ -1,7 +1,6 @@
 import { Zip, ZipPassThrough } from 'fflate';
 import { paintAlbumPage, type AlbumTemplate } from './album-canvas';
 import type { AlbumProject } from './album-storage';
-import { H, W } from './templates';
 
 export function albumFilename(title: string) {
   return (title.trim() || 'Klassenfotoalbum').replace(/[^\p{L}\p{N}_-]+/gu, '-');
@@ -30,8 +29,6 @@ export async function exportAlbumZIP(
   reportProgress: (completed: number) => void,
 ) {
   const canvas = document.createElement('canvas');
-  canvas.width = W;
-  canvas.height = H;
   const parts: BlobPart[] = [];
   const archive = new Zip((error, data) => {
     if (error) throw error;
@@ -43,6 +40,8 @@ export async function exportAlbumZIP(
     for (const [index, page] of pages.entries()) {
       const template = templates.get(page.template);
       if (!template) throw new Error('Album template unavailable');
+      canvas.width = template.width;
+      canvas.height = template.height;
       await paintAlbumPage(canvas, template, page.photos, page.crops);
       const png = await canvasPNG(canvas);
       const number = String(index + 1).padStart(digits, '0');

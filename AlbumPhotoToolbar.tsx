@@ -1,12 +1,14 @@
 import { useEffect, useLayoutEffect, useRef, type KeyboardEvent, type RefObject } from 'react';
 import { PhotoToolbar } from './PhotoToolbar';
-import { defaultCrop, gridHeight, gridWidth } from './album-canvas';
+import { defaultCrop } from './album-canvas';
+import { gridHeight } from './album-templates';
 import { MAX_PHOTO_ZOOM, normalizeRotation, scalePhotoZoom, type Crop, type Box } from './core';
 import { positionPhotoToolbarAt } from './photo-toolbar-position';
 
 interface Props {
   index: number;
   frame: Box;
+  gridWidth: number;
   crop: Crop;
   stage: RefObject<HTMLDivElement | null>;
   change(crop: Crop): void;
@@ -15,7 +17,7 @@ interface Props {
   remove(): void;
 }
 
-export function AlbumPhotoToolbar({ index, frame, crop, stage, change, close, replace, remove }: Props) {
+export function AlbumPhotoToolbar({ index, frame, gridWidth, crop, stage, change, close, replace, remove }: Props) {
   const toolbar = useRef<HTMLDivElement>(null);
   const scale = useRef<HTMLInputElement>(null);
   const angle = useRef<HTMLInputElement>(null);
@@ -52,7 +54,7 @@ export function AlbumPhotoToolbar({ index, frame, crop, stage, change, close, re
       window.removeEventListener('resize', reposition);
       window.removeEventListener('scroll', reposition, true);
     };
-  }, [frame, stage]);
+  }, [frame, gridWidth, stage]);
 
   useEffect(() => {
     const listeners = new AbortController();

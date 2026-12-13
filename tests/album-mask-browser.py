@@ -1,7 +1,9 @@
-"""Check album photo edges against the original art in Chromium."""
+"""Check album photo edges and mixed-size exports in Chromium."""
 from base64 import b64decode
 import os
 import shutil
+import struct
+from zipfile import ZipFile
 
 from playwright.sync_api import expect, sync_playwright
 
@@ -16,7 +18,17 @@ cases = [
         (4, [477, 1110], [436, 890]),
         (5, [876, 1129], [665, 902]),
     ]),
+    ("Piraten-Klassenalbum – Winterfahrt durch Alt-Wien", [
+        (5, [1010, 900], [1025, 895]),
+    ]),
+    ("Winterliche Ankeruhr mit bündigen Goldrahmen", [
+        (1, [643, 188], [617, 188]),
+    ]),
 ]
+sizes = {
+    "Piraten-Klassenalbum – Winterfahrt durch Alt-Wien": (1086, 1448),
+    "Winterliche Ankeruhr mit bündigen Goldrahmen": (1491, 1055),
+}
 
 with sync_playwright() as playwright:
     browser = playwright.chromium.launch(
@@ -29,7 +41,7 @@ with sync_playwright() as playwright:
     dialog = page.get_by_role("dialog")
     for template, _ in cases:
         dialog.get_by_role("button", name=template, exact=True).click()
-    dialog.get_by_role("button", name="3 Seiten hinzufügen", exact=True).click()
+    dialog.get_by_role("button", name=f"{len(cases)} Seiten hinzufügen", exact=True).click()
 
     photo = b64decode(page.evaluate("""() => {
       const canvas = document.createElement('canvas');
@@ -47,6 +59,7 @@ with sync_playwright() as playwright:
           canvas.getContext('2d').getImageData(x, y, 1, 1).data
         )""", coords)
 
+    exported_pages = []
     for index, (template, frames) in enumerate(cases, start=1):
         page.get_by_role("button", name=f"{index}. {template}", exact=True).click()
         expect(export).to_be_enabled()
@@ -62,4 +75,17 @@ with sync_playwright() as playwright:
             assert pixel(decoration) == original, (template, frame, decoration)
             page.get_by_role("button", name="Bildausschnitt bestätigen").click()
 
-    print("PASS photo masks fill the openings and preserve wood, rope and book decoration")
+        with page.expect_download() as downloaded:
+            export.click()
+        png = downloaded.value.path().read_bytes()
+        assert struct.unpack(">II", png[16:24]) == sizes.get(template, (1054, 1492)), template
+        exported_pages.append(png)
+
+    with page.expect_download() as downloaded:
+        page.get_by_role("button", name="Alle Seiten als PNG-ZIP speichern").click()
+    with ZipFile(downloaded.value.path()) as archive:
+        assert len(archive.namelist()) == len(cases)
+        for name, png in zip(archive.namelist(), exported_pages):
+            assert archive.read(name) == png, name
+
+    print("PASS photo masks preserve artwork and individual PNGs match the mixed-size ZIP")
