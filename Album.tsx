@@ -430,10 +430,9 @@ export function Album() {
               </SortableContext>
             </DndContext>
           </aside>
-          <section className="album-editor" aria-label="Albumseite bearbeiten">
+          <section key={active?.id} className="album-editor" aria-label="Albumseite bearbeiten" tabIndex={0}>
             {active ? (
               <AlbumEditor
-                key={active.id}
                 page={active}
                 pageNumber={project.pages.indexOf(active) + 1}
                 title={project.title}

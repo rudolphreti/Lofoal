@@ -32,21 +32,25 @@ export function AlbumPhotoToolbar({ index, frame, gridWidth, crop, stage, change
   useLayoutEffect(() => {
     const element = stage.current;
     const menu = toolbar.current;
-    if (!element || !menu) return;
-    function reposition() {
-      const bounds = element!.getBoundingClientRect();
+    const editor = element?.closest('.album-editor');
+    if (!element || !menu || !editor) return;
+
+    const reposition = () => {
+      const bounds = element.getBoundingClientRect();
       const sx = bounds.width / gridWidth;
       const sy = bounds.height / gridHeight;
-      positionPhotoToolbarAt(
-        menu!,
-        new DOMRect(bounds.left + frame.x * sx, bounds.top + frame.y * sy, frame.w * sx, frame.h * sy),
-        0,
-        0,
-      );
-    }
+      const photo = new DOMRect(bounds.left + frame.x * sx, bounds.top + frame.y * sy, frame.w * sx, frame.h * sy);
+      const viewport = editor.getBoundingClientRect();
+      if (photo.bottom <= viewport.top || photo.top >= viewport.bottom) {
+        menu.hidden = true;
+        return;
+      }
+      positionPhotoToolbarAt(menu, photo, 0, 0);
+    };
     reposition();
     const observer = new ResizeObserver(reposition);
     observer.observe(element);
+    observer.observe(editor);
     window.addEventListener('resize', reposition);
     window.addEventListener('scroll', reposition, true);
     return () => {

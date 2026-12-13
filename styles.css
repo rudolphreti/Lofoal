@@ -21,7 +21,7 @@
 .module-nav{display:flex;gap:6px;align-items:center;padding:8px clamp(14px,3vw,36px);background:#fdfcf9;border-bottom:1px solid var(--border)}
 .module-nav a{padding:8px 12px;border-radius:6px;font-size:12px;font-weight:600}
 .module-nav a:hover,.module-nav a[aria-current=page]{background:#e7eddc;color:#33462d}
-.album{max-width:1240px;margin:auto;padding:clamp(16px,4vw,40px)}
+.album{--album-padding:clamp(16px,4vw,40px);max-width:1240px;margin:auto;padding:var(--album-padding)}
 .album-heading,.album-section-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .album-heading{margin-bottom:24px}
 .album-heading h1{margin:0;font:normal clamp(28px,5vw,44px) Georgia,serif}
@@ -32,6 +32,7 @@
 .album-name input{max-width:100%;padding:9px 12px;border:1px solid var(--border);border-radius:6px;background:#fdfcf9;color:inherit}
 .album-layout{display:grid;grid-template-columns:minmax(220px,300px) minmax(0,1fr);gap:20px;align-items:start}
 .album-sidebar,.album-editor{padding:clamp(12px,2.5vw,24px);border:1px solid var(--border);border-radius:12px;background:#fdfcf9;min-width:0}
+.album-editor{position:sticky;top:0;z-index:2;max-height:calc(100dvh - var(--album-padding));overflow:auto}
 #album-empty{display:grid;justify-items:center;gap:20px;padding:48px 12px;text-align:center}
 #album-pages{margin:14px 0 0;list-style:none;padding:0}
 #album-pages li{padding:9px 0;border-top:1px solid var(--border)}
@@ -47,7 +48,7 @@
 .album-template{display:grid;align-content:start;gap:8px;padding:8px;text-align:left;background:#f3f4ec;border-radius:7px;font-size:12px}
 .album-template:hover{background:#e7eddc}
 .album-template img{display:block;width:100%;height:auto}
-@media(max-width:700px){.album-layout{grid-template-columns:minmax(0,1fr)}.album-sidebar{order:1}}
+@media(max-width:700px){.album-layout{grid-template-columns:minmax(0,1fr)}.album-sidebar{order:1}.album-editor{max-height:60dvh}}
 
 .album-page-row{display:flex;align-items:center;gap:6px}
 .album-page-handle{flex:none;min-width:36px;touch-action:none;cursor:grab;font-size:18px}
